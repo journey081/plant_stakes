@@ -1,0 +1,67 @@
+# Created with AI assistance for Journey018.
+# Render-only OpenSCAD Manifold check, pytest, and a guard against committed meshes.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  scad-renders:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install OpenSCAD (2026.11-RC0 AppImage, Manifold)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb libgl1 libegl1 libopengl0
+          curl -L --fail -o /tmp/OpenSCAD.AppImage \
+            https://files.openscad.org/rc/OpenSCAD-2026.11-RC0-x86_64.AppImage
+          chmod +x /tmp/OpenSCAD.AppImage
+          cd /tmp && ./OpenSCAD.AppImage --appimage-extract > /dev/null
+      - name: Default stake renders watertight
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          set -euo pipefail
+          log=$(xvfb-run -a /tmp/squashfs-root/AppRun --backend=manifold --render=force \
+            -o /tmp/plant_stake.stl src/plant_stake.scad 2>&1)
+          echo "$log"
+          echo "$log" | grep -q "Status:     NoError"
+          if echo "$log" | grep -q "ERROR"; then
+            exit 1
+          fi
+      - name: No committed mesh exports
+        run: |
+          if git ls-files | grep -E '\.(stl|3mf|off|amf|obj)$'; then
+            echo "Mesh exports must not be committed."
+            exit 1
+          fi
+
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install OpenSCAD Manifold and fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb libgl1 libegl1 libopengl0 \
+            fonts-liberation poppler-utils
+          curl -L --fail -o /tmp/OpenSCAD.AppImage \
+            https://files.openscad.org/rc/OpenSCAD-2026.11-RC0-x86_64.AppImage
+          chmod +x /tmp/OpenSCAD.AppImage
+          cd /tmp && ./OpenSCAD.AppImage --appimage-extract > /dev/null
+          echo "OPENSCAD=/tmp/squashfs-root/AppRun" >> "$GITHUB_ENV"
+      - name: Install Python dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Run pytest
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: pytest -q
