@@ -1,0 +1,19 @@
+{
+  "expected": "https://journey081.github.io/plants/san-marzano-tomato/",
+  "white_pad_black_modules": {
+    "file": "preview_white_pad_black_modules.png",
+    "decoded": [
+      "https://journey081.github.io/plants/san-marzano-tomato/"
+    ],
+    "inverted_for_decode": false,
+    "ok": true
+  },
+  "white_modules_on_black": {
+    "file": "preview_white_modules_on_black.png",
+    "decoded": [
+      "https://journey081.github.io/plants/san-marzano-tomato/"
+    ],
+    "inverted_for_decode": false,
+    "ok": true
+  }
+}

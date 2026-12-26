@@ -1,0 +1,27 @@
+# local environments
+.venv/
+venv/
+env/
+
+# Python caches and test scratch
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# generated stakes and mesh exports
+out/
+*.stl
+*.3mf
+*.off
+*.amf
+*.obj
+*.csg
+*.echo
+*.bak
+*.tmp
+
+# editor and OS files
+.DS_Store
+*.swp
